@@ -34,7 +34,6 @@ const els = {
   menuTitle: document.getElementById('menu-title'),
   menuYear: document.getElementById('menu-year'),
   menuHint: document.getElementById('menu-hint'),
-  menuMemoriesThumb: document.getElementById('menu-memories-thumb'),
   menuFlowerThumb: document.getElementById('menu-flower-thumb'),
   menuSongThumb: document.getElementById('menu-song-thumb'),
 

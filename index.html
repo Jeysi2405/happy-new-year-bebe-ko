@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Dancing+Script:wght@500;600;700&family=Great+Vibes&family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=8" />
+  <link rel="stylesheet" href="css/styles.css?v=9" />
 </head>
 <body>
   <!-- Ambient Night Sky + Fireworks & Confetti Canvas -->
@@ -106,9 +106,9 @@
           </button>
 
           <button type="button" class="menu-tile tilt-3d" data-target="memories" style="--stagger: 1">
-            <div class="tile-art tile-art-memories">
-              <img id="menu-memories-thumb" src="assets/memories/06.jpg" alt="" loading="eager" />
-              <img src="assets/icons/camera-3d.png" alt="" class="tile-badge-3d" aria-hidden="true" />
+            <div class="tile-art tile-art-camera">
+              <img src="assets/memories/06.jpg" alt="" class="camera-mini-photo" aria-hidden="true" />
+              <img src="assets/icons/camera-3d.png?v=9" alt="" class="tile-3d-icon tile-3d-camera" loading="eager" />
             </div>
             <span class="tile-label">Memories</span>
           </button>
@@ -121,9 +121,12 @@
           </button>
 
           <button type="button" class="menu-tile tilt-3d" data-target="song" style="--stagger: 3">
-            <div class="tile-art tile-art-song">
-              <img id="menu-song-thumb" src="assets/art/album-cover.jpg" alt="" loading="eager" />
-              <span class="vinyl-sheen" aria-hidden="true"></span>
+            <div class="tile-art tile-art-cd">
+              <div class="cd-disc-3d">
+                <img src="assets/icons/cd-3d.png?v=9" alt="" class="cd-base-3d" loading="eager" />
+                <img id="menu-song-thumb" src="assets/art/album-cover.jpg" alt="" class="cd-label-art" loading="eager" />
+                <span class="cd-spindle" aria-hidden="true"></span>
+              </div>
               <img src="assets/icons/music-3d.png" alt="" class="tile-badge-3d" aria-hidden="true" />
             </div>
             <span class="tile-label">Our Song</span>
@@ -331,6 +334,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=8"></script>
+  <script type="module" src="js/app.js?v=9"></script>
 </body>
 </html>

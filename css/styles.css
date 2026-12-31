@@ -816,24 +816,39 @@ body {
   transform: scale(1.06) rotate(-3deg);
 }
 
-.tile-art-memories {
-  border: 1.5px solid rgba(255, 255, 255, 0.28);
-  background: #14172a;
+.tile-art-camera {
+  background: radial-gradient(circle at 50% 54%, rgba(255, 224, 145, 0.18), transparent 72%);
+  box-shadow: none;
   overflow: visible;
 }
 
-.tile-art-memories > img:first-child {
-  width: 100%;
-  height: 100%;
-  border-radius: 14px;
+.camera-mini-photo {
+  position: absolute;
+  right: -6px;
+  top: 2px;
+  width: 44px;
+  height: 48px;
   object-fit: cover;
   object-position: center 25%;
-  filter: grayscale(80%) contrast(1.08);
-  transition: filter 0.3s ease;
+  border: 3px solid #fffdf7;
+  border-bottom-width: 10px;
+  border-radius: 4px;
+  transform: rotate(15deg);
+  box-shadow: 0 6px 14px rgba(0, 0, 0, 0.55);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  z-index: 1;
 }
 
-.menu-tile:hover .tile-art-memories > img:first-child {
-  filter: grayscale(8%) contrast(1.05);
+.tile-3d-camera {
+  position: relative;
+  width: 90px;
+  height: 90px;
+  z-index: 2;
+  filter: drop-shadow(0 12px 18px rgba(0, 0, 0, 0.58));
+}
+
+.menu-tile:hover .camera-mini-photo {
+  transform: rotate(22deg) translate(4px, -5px) scale(1.06);
 }
 
 .tile-art-flower {
@@ -849,28 +864,69 @@ body {
   filter: drop-shadow(0 10px 18px rgba(0, 0, 0, 0.58));
 }
 
-.tile-art-song {
-  border: 1.5px solid rgba(244, 202, 100, 0.45);
-  background: #12152b;
+.tile-art-cd {
+  background: radial-gradient(circle at 50% 50%, rgba(185, 160, 255, 0.2), transparent 72%);
+  box-shadow: none;
   overflow: visible;
 }
 
-.tile-art-song > img:first-child {
+.cd-disc-3d {
+  position: relative;
+  width: 92px;
+  height: 92px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  filter: drop-shadow(0 12px 20px rgba(0, 0, 0, 0.58));
+  animation: cdSlowSpin 12s linear infinite;
+}
+
+.menu-tile:hover .cd-disc-3d {
+  animation-duration: 4.5s;
+}
+
+@keyframes cdSlowSpin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+.cd-base-3d {
   width: 100%;
   height: 100%;
-  border-radius: 14px;
+  object-fit: contain;
+  display: block;
+}
+
+.cd-label-art {
+  position: absolute;
+  width: 44%;
+  height: 44%;
+  border-radius: 50%;
   object-fit: cover;
+  border: 2px solid rgba(255, 232, 168, 0.85);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.45);
+}
+
+.cd-spindle {
+  position: absolute;
+  width: 15%;
+  height: 15%;
+  border-radius: 50%;
+  background: radial-gradient(circle, #0c1234 45%, #e8d5ff 100%);
+  border: 1.5px solid rgba(255, 255, 255, 0.85);
+  box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.7);
 }
 
 .tile-badge-3d {
   position: absolute;
-  right: -10px;
-  bottom: -10px;
-  width: 34px;
-  height: 34px;
+  right: -6px;
+  bottom: -4px;
+  width: 32px;
+  height: 32px;
   object-fit: contain;
   filter: drop-shadow(0 5px 10px rgba(0, 0, 0, 0.6));
   pointer-events: none;
+  z-index: 3;
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -1689,58 +1745,402 @@ body {
   color: rgba(255, 240, 208, 0.85);
 }
 
-/* ==================== RESPONSIVE BREAKPOINTS ==================== */
+/* ==================== RESPONSIVE & MESSENGER SINGLE-SCREEN VIEWPORT ==================== */
 @media (max-width: 960px) {
   .polaroid-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 22px 16px;
+    gap: 18px 14px;
+  }
+
+  .polaroid-card:nth-child(10) {
+    grid-column: 2;
   }
 
   .flower-layout {
-    grid-template-columns: 1fr;
-    max-width: 540px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    max-width: 560px;
+    gap: 12px 12px;
+    align-items: stretch;
   }
 
   .bouquet-center {
+    grid-column: 1 / -1;
     order: -1;
-    margin-bottom: 6px;
+    margin-bottom: 2px;
   }
 
   .bouquet-img {
-    max-width: 280px;
+    max-width: min(210px, 48vw);
+    max-height: 27dvh;
+    object-fit: contain;
   }
 
   .flower-notes-col {
-    gap: 14px;
+    gap: 10px;
+  }
+
+  .note-card {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: 12px 12px;
+    font-size: 0.92rem;
+    line-height: 1.32;
   }
 }
 
 @media (max-width: 640px) {
+  /* Slimmer perimeter Christmas lights for maximum Messenger screen area */
+  .lights-top,
+  .lights-bottom {
+    left: 10px;
+    right: 10px;
+    height: 15px;
+  }
+
+  .lights-left,
+  .lights-right {
+    top: 12px;
+    bottom: 12px;
+    width: 15px;
+  }
+
+  .fairy-bulb {
+    width: 7px;
+    height: 9px;
+    margin: 2px;
+  }
+
+  .audio-toggle {
+    left: 16px;
+    bottom: 16px;
+    padding: 6px 10px;
+    gap: 5px;
+  }
+
+  .icon-3d-sm {
+    width: 16px;
+    height: 16px;
+  }
+
   .view {
-    padding: 52px 14px 72px;
+    padding: 24px 16px 26px;
+  }
+
+  .section-heading {
+    font-size: clamp(1.85rem, 7.2vw, 2.55rem);
+    margin-bottom: 5px;
+  }
+
+  .section-subtitle {
+    margin: 0 0 10px;
+    font-size: 0.88rem;
+  }
+
+  .section-actions {
+    margin-top: 14px;
+    gap: 8px;
+  }
+
+  .pill-btn {
+    padding: 8px 22px;
+    font-size: 0.92rem;
+  }
+
+  .page-footer {
+    margin-top: 10px;
+    font-size: 0.82rem;
+  }
+
+  /* 1. Welcome Screen — 100% single-view fit */
+  .welcome-inner {
+    margin-top: 0;
+  }
+
+  .welcome-title {
+    font-size: clamp(1.8rem, 7vw, 2.4rem);
+    margin-bottom: 18px;
+  }
+
+  .envelope {
+    width: min(265px, 70vw);
+  }
+
+  .welcome-hint,
+  .letter-hint {
+    margin-top: 14px;
+    font-size: 0.96rem;
+  }
+
+  /* 2. Main Menu — 100% single-view fit */
+  .menu-kicker {
+    font-size: 0.62rem;
+    letter-spacing: 0.26em;
+    margin-bottom: 4px;
+  }
+
+  .menu-title {
+    font-size: clamp(2.15rem, 8.6vw, 2.95rem);
+    margin-bottom: 2px;
+  }
+
+  .menu-year-row {
+    gap: 12px;
+    margin-bottom: 18px;
+  }
+
+  .gold-year {
+    font-size: clamp(2.55rem, 10vw, 3.3rem);
+  }
+
+  .champagne-3d {
+    width: 40px;
+    height: 40px;
   }
 
   .menu-grid {
-    grid-template-columns: repeat(2, minmax(112px, 146px));
-    gap: 18px 16px;
+    grid-template-columns: repeat(2, minmax(110px, 140px));
+    gap: 14px 16px;
+    margin-bottom: 12px;
+  }
+
+  .menu-tile {
+    gap: 6px;
+    padding: 4px;
   }
 
   .tile-art {
-    width: 88px;
-    height: 88px;
+    width: 78px;
+    height: 78px;
+  }
+
+  .tile-3d-icon,
+  .tile-3d-camera,
+  .tile-art-flower img,
+  .cd-disc-3d {
+    width: 76px;
+    height: 76px;
+  }
+
+  .camera-mini-photo {
+    width: 34px;
+    height: 38px;
+    border-width: 2.5px;
+    border-bottom-width: 8px;
+  }
+
+  .tile-badge-3d {
+    width: 26px;
+    height: 26px;
+    right: -4px;
+    bottom: -2px;
+  }
+
+  .tile-label {
+    font-size: 0.9rem;
+  }
+
+  .menu-hint {
+    font-size: 0.9rem;
+  }
+
+  /* 3. My Letter — Compact luxury stationery so full letter stays right in view */
+  .letter-stage {
+    margin-top: 4px;
+  }
+
+  .letter-stage.is-unfurled .letter-hint {
+    margin: 2px 0 8px;
+    font-size: 0.84rem;
+  }
+
+  .parchment-sheet {
+    padding: 20px 18px 20px;
+    border-radius: 14px;
+  }
+
+  .stationery-frame {
+    inset: 8px;
+    border-radius: 9px;
+    outline-offset: 2px;
+  }
+
+  .stationery-corner {
+    font-size: 14px;
+  }
+
+  .corner-tl { top: 11px; left: 13px; }
+  .corner-tr { top: 11px; right: 13px; }
+  .corner-bl { bottom: 11px; left: 13px; }
+  .corner-br { bottom: 11px; right: 13px; }
+
+  .parchment-top-heart {
+    margin-bottom: 2px;
+  }
+
+  .icon-3d-heart {
+    width: 19px;
+    height: 19px;
+  }
+
+  .letter-greeting {
+    font-size: clamp(1.5rem, 6.2vw, 1.9rem);
+    margin-bottom: 2px;
+  }
+
+  .letter-divider {
+    margin: 5px auto 9px;
+    font-size: 10px;
+  }
+
+  .letter-divider-bottom {
+    margin: 9px auto 6px;
+  }
+
+  .letter-body p {
+    font-size: 0.83rem;
+    line-height: 1.4;
+    margin-bottom: 8px;
+  }
+
+  .letter-body p.letter-emphasis {
+    font-size: 0.87rem;
+    margin-top: 8px;
+  }
+
+  .letter-signoff {
+    font-size: 1.38rem;
+  }
+
+  /* 4. Memories — Slideshow + Compact 3-col 10-Polaroid one-screen wall */
+  .slideshow-overlay {
+    padding: 24px 16px;
+  }
+
+  .slideshow-stage {
+    margin-bottom: 14px;
+  }
+
+  .polaroid-featured {
+    width: min(275px, 74vw);
+    padding: 11px 11px 30px;
+  }
+
+  .polaroid-featured .polaroid-photo-wrap {
+    max-height: 44dvh;
   }
 
   .polaroid-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 20px 14px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 11px 8px;
+    margin-top: 4px;
+    padding: 6px 2px;
   }
 
   .polaroid-card {
-    padding: 8px 8px 22px;
+    padding: 5px 5px 14px;
+    border-radius: 7px;
+    box-shadow: 0 3px 0 #e0cdb9, 0 10px 18px rgba(0, 0, 0, 0.5);
+  }
+
+  .polaroid-card .washi-tape {
+    width: 36px;
+    height: 11px;
+    top: -6px;
+  }
+
+  .polaroid-card .polaroid-pin {
+    width: 6px;
+    height: 6px;
+    top: -3px;
+  }
+
+  .polaroid-card .polaroid-sticker {
+    width: 15px;
+    height: 15px;
+    font-size: 8.5px;
+    border-width: 1px;
+  }
+
+  .polaroid-card .sticker-tl { top: -4px; left: -4px; }
+  .polaroid-card .sticker-br { bottom: 3px; right: 3px; }
+
+  .polaroid-card .polaroid-caption {
+    margin-top: 4px;
+    font-size: 0.72rem;
+  }
+
+  /* 5. Flower — Bouquet + 2x3 compact Tagalog cards in ONE screen */
+  .flower-layout {
+    gap: 8px 8px;
+    margin-top: 2px;
+  }
+
+  .bouquet-img {
+    max-width: min(176px, 44vw);
+    max-height: 24dvh;
+  }
+
+  .flower-notes-col {
+    gap: 8px;
+  }
+
+  .note-card {
+    padding: 8px 9px;
+    border-radius: 11px;
+    font-size: 0.78rem;
+    line-height: 1.28;
+    box-shadow: 0 3px 0 #dacab2, 0 10px 18px rgba(0, 0, 0, 0.42);
+  }
+
+  /* 6. Our Song — Complete card + video player in ONE screen */
+  .song-card {
+    padding: 14px 14px 12px;
+    margin-top: 2px;
+    border-radius: 18px;
+  }
+
+  .song-top-row {
+    gap: 16px;
+    margin-bottom: 8px;
+  }
+
+  .album-cover-box {
+    width: 82px;
+    border-radius: 10px;
+  }
+
+  .watch-mv-btn {
+    width: 44px;
+    height: 44px;
+    font-size: 14px;
+  }
+
+  .watch-mv-label {
+    font-size: 0.78rem;
+  }
+
+  .song-card-title {
+    font-size: 1.45rem;
+    margin: 2px 0 2px;
+  }
+
+  .song-card-sub {
+    font-size: 0.62rem;
+    margin-bottom: 10px;
+  }
+
+  .video-frame video {
+    max-height: 31dvh;
+  }
+
+  .song-card-caption {
+    margin-top: 8px;
+    font-size: 0.86rem;
   }
 
   .balloon-float {
-    opacity: 0.58;
+    opacity: 0.46;
   }
 
   .lightbox-nav {
@@ -1749,13 +2149,30 @@ body {
   }
   .lightbox-prev { left: 32%; }
   .lightbox-next { right: 32%; }
+}
 
-  .song-card {
-    padding: 22px 16px 18px;
+/* Extra-short mobile viewports (e.g. Messenger webview with tall top bar) */
+@media (max-width: 640px) and (max-height: 700px) {
+  .view {
+    padding: 18px 14px 20px;
   }
 
-  .song-top-row {
-    gap: 18px;
+  .envelope {
+    width: min(230px, 64vw);
+  }
+
+  .bouquet-img {
+    max-height: 21dvh;
+  }
+
+  .video-frame video {
+    max-height: 27dvh;
+  }
+
+  .letter-body p {
+    font-size: 0.78rem;
+    line-height: 1.34;
+    margin-bottom: 6px;
   }
 }
 
