@@ -295,6 +295,30 @@ export class FestiveCanvas {
     }, 520);
   }
 
+  spawnBalloonPopBurst(x, y) {
+    this.addFlash(x, y, '#ff5c8a', 95);
+    const colors = ['#ff3b6b', '#ff85a2', '#ffd966', '#fff2cc', '#ff2a55'];
+    for (let i = 0; i < 28; i++) {
+      const a = (Math.PI * 2 * i) / 28 + (Math.random() - 0.5) * 0.25;
+      const sp = 55 + Math.random() * 140;
+      this.sparks.push({
+        x,
+        y,
+        px: x,
+        py: y,
+        vx: Math.cos(a) * sp,
+        vy: Math.sin(a) * sp - 25,
+        life: 0,
+        maxLife: 0.58 + Math.random() * 0.36,
+        drag: 0.93,
+        gravity: 115,
+        color: colors[i % colors.length],
+        size: 2.0 + Math.random() * 1.6,
+        twinkle: true
+      });
+    }
+  }
+
   start() {
     if (this.rafId) return;
     this.lastTime = performance.now();

@@ -1,5 +1,5 @@
 import { SITE_CONFIG } from './config.js?v=8';
-import { FestiveCanvas } from './fx-canvas.js?v=2';
+import { FestiveCanvas } from './fx-canvas.js?v=10';
 
 const VIEWS = ['welcome', 'menu', 'letter', 'memories', 'flower', 'song'];
 
@@ -11,7 +11,9 @@ const state = {
   letterOpened: false,
   slideshowTimer: null,
   slideshowActive: false,
-  lightboxIndex: 0
+  flowerTimer: null,
+  lightboxIndex: 0,
+  audioCtx: null
 };
 
 // DOM references
@@ -62,7 +64,9 @@ const els = {
   memoriesSubtitle: document.getElementById('memories-subtitle'),
   polaroidGrid: document.getElementById('polaroid-grid'),
 
+  flowerStage: document.getElementById('flower-stage'),
   flowerHeading: document.getElementById('flower-heading'),
+  bouquetCenter: document.getElementById('bouquet-center'),
   flowerBouquetImg: document.getElementById('flower-bouquet-img'),
   flowerNotesLeft: document.getElementById('flower-notes-left'),
   flowerNotesRight: document.getElementById('flower-notes-right'),
@@ -85,6 +89,31 @@ const els = {
   lightboxPrev: document.getElementById('lightbox-prev'),
   lightboxNext: document.getElementById('lightbox-next')
 };
+
+// Cute handmade scrapbook Polaroid SVG artifacts (shared across Slideshow & Gallery)
+const ARTIFACT_SVGS = {
+  bow: `<svg viewBox="0 0 44 30" class="artifact-svg"><path d="M22 14 C14 4 3 5 3 13 C3 20 13 21 22 15 C31 21 41 20 41 13 C41 5 30 4 22 14 Z" fill="#f26b8a" stroke="#fff4f7" stroke-width="1.4"/><path d="M20 16 L12 28 L17 26 L21 17 M24 16 L32 28 L27 26 L23 17" fill="#d9486b"/><circle cx="22" cy="14.5" r="4" fill="#ff9eb5" stroke="#fff4f7" stroke-width="1.2"/></svg>`,
+  clip: `<svg viewBox="0 0 24 44" class="artifact-svg"><path d="M8 14 L8 32 C8 37 16 37 16 32 L16 10 C16 4 6 4 6 10 L6 28 C6 32 13 32 13 28 L13 13" fill="none" stroke="#e8b84b" stroke-width="2.6" stroke-linecap="round"/></svg>`,
+  flower: `<svg viewBox="0 0 36 36" class="artifact-svg"><g fill="#ffadc2" stroke="#fff" stroke-width="1"><circle cx="18" cy="9" r="6"/><circle cx="26.5" cy="15.5" r="6"/><circle cx="23" cy="25.5" r="6"/><circle cx="13" cy="25.5" r="6"/><circle cx="9.5" cy="15.5" r="6"/></g><circle cx="18" cy="18" r="5" fill="#ffd966" stroke="#fff" stroke-width="1.2"/></svg>`,
+  butterfly: `<svg viewBox="0 0 40 34" class="artifact-svg"><path d="M20 16 C12 4 2 6 4 16 C6 22 13 21 19 18 C11 22 9 30 16 30 C19 30 20 24 20 19 C20 24 21 30 24 30 C31 30 29 22 21 18 C27 21 34 22 36 16 C38 6 28 4 20 16 Z" fill="#d9a7ff" stroke="#fff" stroke-width="1.2"/><ellipse cx="20" cy="18" rx="1.6" ry="7" fill="#6b3fa0"/></svg>`,
+  star: `<svg viewBox="0 0 34 34" class="artifact-svg"><polygon points="17,2 21.5,11.5 32,13 24.3,20.4 26.2,31 17,25.8 7.8,31 9.7,20.4 2,13 12.5,11.5" fill="#ffd86b" stroke="#fffaf0" stroke-width="1.5" stroke-linejoin="round"/></svg>`,
+  heart3d: `<img src="assets/icons/red-heart-3d.png" alt="" class="artifact-img-3d" />`,
+  stamp: `<span class="artifact-stamp">2026</span>`,
+  stamp27: `<span class="artifact-stamp artifact-stamp-gold">2027</span>`
+};
+
+const POLAROID_ARTIFACT_PAIRS = [
+  { top: 'bow',       bot: 'star',      cls: 'art-bow' },
+  { top: 'clip',      bot: 'flower',    cls: 'art-clip' },
+  { top: 'heart3d',   bot: 'stamp',     cls: 'art-heart' },
+  { top: 'butterfly', bot: 'star',      cls: 'art-butterfly' },
+  { top: 'flower',    bot: 'stamp27',   cls: 'art-flower' },
+  { top: 'bow',       bot: 'heart3d',   cls: 'art-bow' },
+  { top: 'clip',      bot: 'stamp',     cls: 'art-clip' },
+  { top: 'butterfly', bot: 'flower',    cls: 'art-butterfly' },
+  { top: 'star',      bot: 'heart3d',   cls: 'art-star' },
+  { top: 'bow',       bot: 'stamp27',   cls: 'art-bow' }
+];
 
 const fx = new FestiveCanvas(els.fxCanvas);
 
@@ -116,6 +145,151 @@ function renderChristmasLights() {
   fillEdge(els.lightsLeft, vCount);
 }
 
+function playBalloonPopSound() {
+  if (state.bgmMuted) return;
+  try {
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if (!AudioCtx) return;
+    if (!state.audioCtx) state.audioCtx = new AudioCtx();
+    const ctx = state.audioCtx;
+    if (ctx.state === 'suspended') ctx.resume();
+
+    const now = ctx.currentTime;
+    // Crisp short filtered noise burst (realistic balloon pop snap)
+    const bufferSize = Math.floor(ctx.sampleRate * 0.085);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.exp(-i / (bufferSize * 0.16));
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+
+    const filter = ctx.createBiquadFilter();
+    filter.type = 'bandpass';
+    filter.frequency.setValueAtTime(950, now);
+    filter.Q.setValueAtTime(1.1, now);
+
+    const gain = ctx.createGain();
+    gain.gain.setValueAtTime(0.45, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.085);
+
+    noise.connect(filter);
+    filter.connect(gain);
+    gain.connect(ctx.destination);
+    noise.start(now);
+
+    // Subtle cute bubble-pop thump
+    const osc = ctx.createOscillator();
+    const oscGain = ctx.createGain();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(240, now);
+    osc.frequency.exponentialRampToValueAtTime(60, now + 0.065);
+    oscGain.gain.setValueAtTime(0.28, now);
+    oscGain.gain.exponentialRampToValueAtTime(0.001, now + 0.065);
+    osc.connect(oscGain);
+    oscGain.connect(ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.07);
+  } catch {
+    // AudioContext blocked or unsupported
+  }
+}
+
+function showPopToast(x, y, text) {
+  const toast = document.createElement('span');
+  toast.className = 'pop-toast';
+  toast.textContent = text;
+  toast.style.left = `${x}px`;
+  toast.style.top = `${y}px`;
+  document.body.appendChild(toast);
+  setTimeout(() => toast.remove(), 950);
+}
+
+function initPoppableBalloons() {
+  // Mix of glossy 3D red HEART balloons + special "I Love You" foil balloons (all poppable on tap!)
+  const balloonConfigs = [
+    { side: 'left',  pos: '2.5%',  size: 74, dur: 16, delay: 0,   c1: '#ff7a92', c2: '#e61c3d', c3: '#8f071c', love: true  },
+    { side: 'left',  pos: '10%',   size: 52, dur: 21, delay: -6,  c1: '#ff94a8', c2: '#d9163c', c3: '#7d061a', love: false },
+    { side: 'left',  pos: '5.5%',  size: 68, dur: 18, delay: -12, c1: '#ff8da1', c2: '#d41438', c3: '#6e0516', love: true  },
+    { side: 'left',  pos: '13.5%', size: 46, dur: 23, delay: -16, c1: '#ff6b81', c2: '#e8294c', c3: '#8c0a21', love: false },
+    { side: 'right', pos: '2.5%',  size: 76, dur: 17, delay: -2,  c1: '#ff7a92', c2: '#e61c3d', c3: '#8f071c', love: true  },
+    { side: 'right', pos: '10%',   size: 54, dur: 22, delay: -9,  c1: '#ff94a8', c2: '#d9163c', c3: '#7d061a', love: false },
+    { side: 'right', pos: '5%',    size: 70, dur: 19, delay: -14, c1: '#ff8da1', c2: '#d41438', c3: '#6e0516', love: true  },
+    { side: 'right', pos: '13%',   size: 48, dur: 23, delay: -19, c1: '#ff6b81', c2: '#e8294c', c3: '#8c0a21', love: false }
+  ];
+
+  const popWords = ['I Love You!', 'Mahal kita!', 'Bebe ko!', 'Pop!', 'Ganda!'];
+  let wordIdx = 0;
+
+  els.balloonsLayer.innerHTML = balloonConfigs
+    .map(
+      (b, idx) => `
+      <button
+        type="button"
+        class="balloon-float${b.love ? ' balloon-love' : ''}"
+        aria-label="${b.love ? 'Pop I Love You balloon' : 'Pop heart balloon'}"
+        style="${b.side}:${b.pos}; --b-size:${b.size}px; --b-dur:${b.dur}s; --b-delay:${b.delay}s;"
+      >
+        <svg viewBox="0 0 88 134" class="balloon-svg" aria-hidden="true">
+          <defs>
+            <radialGradient id="hbg-${idx}" cx="33%" cy="26%" r="72%">
+              <stop offset="0%" stop-color="${b.c1}" />
+              <stop offset="38%" stop-color="${b.c2}" />
+              <stop offset="82%" stop-color="${b.c3}" />
+              <stop offset="100%" stop-color="#4a020d" />
+            </radialGradient>
+            <linearGradient id="hshine-${idx}" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stop-color="rgba(255,255,255,0.56)" />
+              <stop offset="100%" stop-color="rgba(255,255,255,0)" />
+            </linearGradient>
+          </defs>
+          <path d="M44 79 Q38 96 48 110 T42 132" fill="none" stroke="rgba(255,222,175,0.58)" stroke-width="1.5" stroke-linecap="round" />
+          <polygon points="40,74 48,74 44,80" fill="${b.c3}" />
+          <path d="M44 75 C23 61 6 46 6 26 C6 13 16 4 28 4 C36 4 41 9 44 14 C47 9 52 4 60 4 C72 4 82 13 82 26 C82 46 65 61 44 75 Z" fill="url(#hbg-${idx})" stroke="${b.love ? 'rgba(255,226,150,0.55)' : 'rgba(255,190,200,0.3)'}" stroke-width="${b.love ? '1.6' : '1'}" />
+          <ellipse cx="23" cy="22" rx="7.5" ry="11.5" transform="rotate(-24 23 22)" fill="url(#hshine-${idx})" />
+          <ellipse cx="63" cy="20" rx="4.5" ry="7.5" transform="rotate(20 63 20)" fill="rgba(255,255,255,0.22)" />
+          ${
+            b.love
+              ? `<text x="44" y="34" text-anchor="middle" fill="#fff3c4" font-family="Dancing Script, Georgia, serif" font-weight="700" font-size="13.5" style="filter:drop-shadow(0 1px 2px rgba(70,0,12,0.85))">I Love</text>
+                 <text x="44" y="49" text-anchor="middle" fill="#ffe08a" font-family="Dancing Script, Georgia, serif" font-weight="700" font-size="14" style="filter:drop-shadow(0 1px 2px rgba(70,0,12,0.85))">You</text>`
+              : `<circle cx="19" cy="36" r="2.2" fill="rgba(255,255,255,0.35)" />`
+          }
+        </svg>
+      </button>`
+    )
+    .join('');
+
+  els.balloonsLayer.querySelectorAll('.balloon-float').forEach((btn) => {
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      if (btn.classList.contains('is-popped')) return;
+
+      const rect = btn.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height * 0.36;
+
+      btn.classList.add('is-popped');
+      playBalloonPopSound();
+      fx.spawnBalloonPopBurst(cx, cy);
+
+      const label = btn.classList.contains('balloon-love')
+        ? 'I Love You!'
+        : popWords[wordIdx++ % popWords.length];
+      showPopToast(cx, cy, label);
+
+      // Respawn cleanly from bottom after a short beat so she can keep popping!
+      setTimeout(() => {
+        btn.classList.remove('is-popped');
+        btn.style.animation = 'none';
+        void btn.offsetWidth;
+        btn.style.animation = '';
+        btn.style.setProperty('--b-delay', '0s');
+      }, 2400);
+    });
+  });
+}
+
 function initDecorations() {
   renderChristmasLights();
   let resizeTimer = null;
@@ -124,49 +298,7 @@ function initDecorations() {
     resizeTimer = setTimeout(renderChristmasLights, 160);
   }, { passive: true });
 
-  // Floating glossy 3D red & ruby HEART balloons along left and right margins
-  const balloonConfigs = [
-    { side: 'left',  pos: '2.5%', size: 64, dur: 15, delay: 0,   c1: '#ff7a92', c2: '#e61c3d', c3: '#8f071c' },
-    { side: 'left',  pos: '10%',  size: 48, dur: 20, delay: -6,  c1: '#ff94a8', c2: '#d9163c', c3: '#7d061a' },
-    { side: 'left',  pos: '5.5%', size: 56, dur: 17, delay: -12, c1: '#ff6b81', c2: '#c9122d', c3: '#6e0516' },
-    { side: 'left',  pos: '14%',  size: 40, dur: 23, delay: -16, c1: '#ff8da1', c2: '#e8294c', c3: '#8c0a21' },
-    { side: 'right', pos: '2.5%', size: 66, dur: 16, delay: -2,  c1: '#ff7a92', c2: '#e61c3d', c3: '#8f071c' },
-    { side: 'right', pos: '10%',  size: 50, dur: 21, delay: -9,  c1: '#ff94a8', c2: '#d9163c', c3: '#7d061a' },
-    { side: 'right', pos: '5%',   size: 58, dur: 18, delay: -14, c1: '#ff6b81', c2: '#c9122d', c3: '#6e0516' },
-    { side: 'right', pos: '13.5%',size: 42, dur: 22, delay: -19, c1: '#ff8da1', c2: '#e8294c', c3: '#8c0a21' }
-  ];
-
-  els.balloonsLayer.innerHTML = balloonConfigs
-    .map(
-      (b, idx) => `
-      <div class="balloon-float" style="${b.side}:${b.pos}; --b-size:${b.size}px; --b-dur:${b.dur}s; --b-delay:${b.delay}s;">
-        <svg viewBox="0 0 80 128" class="balloon-svg" aria-hidden="true">
-          <defs>
-            <radialGradient id="hbg-${idx}" cx="33%" cy="27%" r="72%">
-              <stop offset="0%" stop-color="${b.c1}" />
-              <stop offset="38%" stop-color="${b.c2}" />
-              <stop offset="82%" stop-color="${b.c3}" />
-              <stop offset="100%" stop-color="#4a020d" />
-            </radialGradient>
-            <linearGradient id="hshine-${idx}" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stop-color="rgba(255,255,255,0.52)" />
-              <stop offset="100%" stop-color="rgba(255,255,255,0)" />
-            </linearGradient>
-          </defs>
-          <!-- Flowing ribbon string -->
-          <path d="M40 73 Q34 90 44 103 T38 126" fill="none" stroke="rgba(255,222,175,0.55)" stroke-width="1.4" stroke-linecap="round" />
-          <!-- Balloon tie knot -->
-          <polygon points="36,68 44,68 40,74" fill="${b.c3}" />
-          <!-- 3D Glossy Foil Heart Body -->
-          <path d="M40 69 C21 56 6 42 6 24 C6 12 15 4 26 4 C33 4 38 8 40 13 C42 8 47 4 54 4 C65 4 74 12 74 24 C74 42 59 56 40 69 Z" fill="url(#hbg-${idx})" stroke="rgba(255,190,200,0.28)" stroke-width="1" />
-          <!-- Specular glossy reflections on both heart lobes -->
-          <ellipse cx="22" cy="21" rx="7.5" ry="11.5" transform="rotate(-24 22 21)" fill="url(#hshine-${idx})" />
-          <ellipse cx="56" cy="19" rx="4.5" ry="7.5" transform="rotate(20 56 19)" fill="rgba(255,255,255,0.2)" />
-          <circle cx="17" cy="34" r="2.2" fill="rgba(255,255,255,0.34)" />
-        </svg>
-      </div>`
-    )
-    .join('');
+  initPoppableBalloons();
 }
 
 function hydrateContent() {
@@ -205,28 +337,21 @@ function hydrateContent() {
 
   const tilts = [-2.8, 2.2, -1.9, 2.5, -2.1, 1.9, -2.4, 1.7, -2.0, 2.4];
   const tapeStyles = ['tape-pink', 'tape-gold', 'tape-blush-dots', 'tape-lilac', 'tape-rose'];
-  const cornerCharms = [
-    { tl: '✦', br: '★', tone: 'gold' },
-    { tl: '✿', br: '✦', tone: 'rose' },
-    { tl: '★', br: '✿', tone: 'peach' },
-    { tl: '✧', br: '❀', tone: 'lilac' },
-    { tl: '❀', br: '★', tone: 'gold' }
-  ];
 
   SITE_CONFIG.memories.photos.forEach((photo, idx) => {
     const tapeClass = tapeStyles[idx % tapeStyles.length];
-    const charm = cornerCharms[idx % cornerCharms.length];
+    const art = POLAROID_ARTIFACT_PAIRS[idx % POLAROID_ARTIFACT_PAIRS.length];
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `polaroid polaroid-card ${tapeClass} charm-${charm.tone}`;
+    btn.className = `polaroid polaroid-card ${tapeClass}`;
     btn.style.setProperty('--tilt', `${tilts[idx % tilts.length]}deg`);
     btn.style.setProperty('--stagger', idx);
     btn.setAttribute('aria-label', `Open ${photo.caption}`);
     btn.innerHTML = `
       <span class="washi-tape" aria-hidden="true"></span>
       <span class="polaroid-pin" aria-hidden="true"></span>
-      <span class="polaroid-sticker sticker-tl" aria-hidden="true">${charm.tl}</span>
-      <span class="polaroid-sticker sticker-br" aria-hidden="true">${charm.br}</span>
+      <span class="polaroid-artifact artifact-tl ${art.cls}" aria-hidden="true">${ARTIFACT_SVGS[art.top]}</span>
+      <span class="polaroid-artifact artifact-br" aria-hidden="true">${ARTIFACT_SVGS[art.bot]}</span>
       <div class="polaroid-photo-wrap">
         <img src="${photo.src}" alt="${photo.caption}" loading="lazy" style="object-position:${photo.objectPosition || 'center 25%'}" />
       </div>
@@ -334,6 +459,9 @@ function showView(target) {
   if (state.currentView === 'memories') {
     stopSlideshow(false);
   }
+  if (state.currentView === 'flower') {
+    clearFlowerSpotlight();
+  }
   if (state.currentView === 'song' && target !== 'song') {
     if (!els.ourSongVideo.paused) {
       els.ourSongVideo.pause();
@@ -359,6 +487,8 @@ function showView(target) {
     resetLetter();
   } else if (target === 'memories') {
     startMemoriesSlideshow();
+  } else if (target === 'flower') {
+    startFlowerSpotlight();
   }
 }
 
@@ -400,6 +530,34 @@ function handleLetterOpen() {
   setTimeout(() => {
     els.letterStage.classList.add('is-unfurled');
   }, 780);
+}
+
+// ==================== FLOWER SPOTLIGHT SEQUENCE ====================
+function clearFlowerSpotlight() {
+  if (state.flowerTimer) {
+    clearTimeout(state.flowerTimer);
+    state.flowerTimer = null;
+  }
+}
+
+function revealFlowerNotes() {
+  clearFlowerSpotlight();
+  els.flowerStage.classList.remove('is-spotlight');
+  els.flowerStage.classList.add('is-notes-revealed');
+}
+
+function startFlowerSpotlight() {
+  clearFlowerSpotlight();
+  els.flowerStage.classList.remove('is-notes-revealed');
+  els.flowerStage.classList.add('is-spotlight');
+
+  // Subtle celebratory firework glow behind the bouquet entrance
+  fx.spawnFirework(window.innerWidth / 2, window.innerHeight * 0.34, 'heart', 0.9, '#ff3b6b');
+
+  // Hold the grand oversized bouquet spotlight for 2.6 seconds, then smoothly shrink and reveal the 6 Tagalog notes
+  state.flowerTimer = setTimeout(() => {
+    revealFlowerNotes();
+  }, 2600);
 }
 
 // ==================== MEMORIES SLIDESHOW + LIGHTBOX ====================
@@ -444,9 +602,10 @@ function startMemoriesSlideshow() {
       tapeStyles.forEach((cls) => els.slideshowPolaroid.classList.remove(cls));
       els.slideshowPolaroid.classList.add(tapeStyles[idx % tapeStyles.length]);
       if (els.slideshowStickerTl && els.slideshowStickerBr) {
-        const pair = charms[idx % charms.length];
-        els.slideshowStickerTl.textContent = pair[0];
-        els.slideshowStickerBr.textContent = pair[1];
+        const art = POLAROID_ARTIFACT_PAIRS[idx % POLAROID_ARTIFACT_PAIRS.length];
+        els.slideshowStickerTl.className = `polaroid-artifact artifact-tl ${art.cls}`;
+        els.slideshowStickerTl.innerHTML = ARTIFACT_SVGS[art.top];
+        els.slideshowStickerBr.innerHTML = ARTIFACT_SVGS[art.bot];
       }
       els.slideshowPolaroid.style.setProperty('--slide-tilt', tilts[idx % tilts.length]);
 
@@ -538,6 +697,11 @@ function bindEvents() {
   });
 
   els.letterEnvelope.addEventListener('click', handleLetterOpen);
+  els.bouquetCenter.addEventListener('click', () => {
+    if (els.flowerStage.classList.contains('is-spotlight')) {
+      revealFlowerNotes();
+    }
+  });
 
   els.skipSlideshowBtn.addEventListener('click', () => stopSlideshow(true));
   els.replaySlideshowBtn.addEventListener('click', () => startMemoriesSlideshow());

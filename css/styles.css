@@ -218,23 +218,69 @@ body {
   filter: drop-shadow(0 3px 6px rgba(120, 16, 26, 0.42));
 }
 
-/* ==================== FLOATING RED BALLOONS ==================== */
+/* ==================== FLOATING POPPABLE RED HEART & "I LOVE YOU" BALLOONS ==================== */
 .balloons-layer {
   position: fixed;
   inset: 0;
-  z-index: 3;
+  z-index: 12;
   pointer-events: none;
   overflow: hidden;
 }
 
 .balloon-float {
   position: absolute;
-  bottom: -140px;
-  width: var(--b-size, 50px);
-  opacity: 0.88;
+  bottom: -160px;
+  width: var(--b-size, 56px);
+  padding: 0;
+  margin: 0;
+  border: none;
+  background: none;
+  pointer-events: auto;
+  cursor: pointer;
+  opacity: 0.92;
   animation: balloonRise var(--b-dur, 18s) linear infinite;
   animation-delay: var(--b-delay, 0s);
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.42));
+  filter: drop-shadow(0 10px 16px rgba(0, 0, 0, 0.48));
+  transition: filter 0.2s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.balloon-float:hover {
+  filter: drop-shadow(0 12px 22px rgba(255, 70, 110, 0.52)) brightness(1.08);
+}
+
+.balloon-float.is-popped {
+  pointer-events: none;
+  animation-play-state: paused;
+}
+
+.balloon-float.is-popped .balloon-svg {
+  animation: balloonPopOut 0.26s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes balloonPopOut {
+  0% { transform: scale(1); opacity: 1; }
+  45% { transform: scale(1.48); opacity: 0.9; }
+  100% { transform: scale(0.1); opacity: 0; }
+}
+
+.pop-toast {
+  position: fixed;
+  z-index: 60;
+  transform: translate(-50%, -50%);
+  pointer-events: none;
+  font-family: var(--font-script);
+  font-size: clamp(1.35rem, 4vw, 1.85rem);
+  color: #fff3c4;
+  text-shadow: 0 2px 10px rgba(220, 28, 68, 0.85), 0 0 18px rgba(255, 210, 120, 0.65);
+  white-space: nowrap;
+  animation: popToastFloat 0.92s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes popToastFloat {
+  0% { opacity: 0; transform: translate(-50%, -30%) scale(0.6); }
+  25% { opacity: 1; transform: translate(-50%, -65%) scale(1.12); }
+  100% { opacity: 0; transform: translate(-50%, -145%) scale(0.96); }
 }
 
 .balloon-svg {
@@ -365,11 +411,22 @@ body {
   font-family: var(--font-script);
   font-weight: 400;
   line-height: 1.18;
-  background: linear-gradient(135deg, #fff6cf 0%, #f5cb63 40%, #d4962c 70%, #ffea9f 100%);
+  background: linear-gradient(180deg, #fff9dc 0%, #f7d06b 46%, #d69627 78%, #9a620e 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
-  filter: drop-shadow(0 3px 14px rgba(244, 198, 92, 0.25));
+  filter:
+    drop-shadow(0 1.5px 0 #7a4c09)
+    drop-shadow(0 3px 0 #4d2e04)
+    drop-shadow(0 8px 18px rgba(244, 198, 92, 0.34));
+}
+
+.menu-title.gold-script {
+  filter:
+    drop-shadow(0 2px 0 #7a4c09)
+    drop-shadow(0 4px 0 #4d2e04)
+    drop-shadow(0 6px 0 rgba(28, 14, 2, 0.85))
+    drop-shadow(0 12px 26px rgba(244, 198, 92, 0.42));
 }
 
 .section-heading {
@@ -465,11 +522,17 @@ body {
   margin: 0 0 28px;
   font-family: var(--font-serif);
   font-style: italic;
-  font-weight: 600;
+  font-weight: 700;
   font-size: clamp(2.1rem, 5.2vw, 3.45rem);
-  color: #ffffff;
+  background: linear-gradient(180deg, #ffffff 0%, #fff4d6 60%, #e7c985 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
   letter-spacing: 0.01em;
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.45), 0 0 24px rgba(255, 235, 180, 0.18);
+  filter:
+    drop-shadow(0 2px 0 #4d3918)
+    drop-shadow(0 4px 0 #241908)
+    drop-shadow(0 10px 24px rgba(0, 0, 0, 0.55));
 }
 
 .welcome-hint,
@@ -790,6 +853,13 @@ body {
   transform: translateZ(18px);
   transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.28s ease;
   box-shadow: 0 10px 24px rgba(0, 0, 0, 0.48);
+  animation: menuIconFloat 3.6s ease-in-out infinite;
+  animation-delay: calc(var(--stagger, 0) * -0.85s);
+}
+
+@keyframes menuIconFloat {
+  0%, 100% { transform: translateZ(18px) translateY(0px); }
+  50% { transform: translateZ(26px) translateY(-9px); }
 }
 
 .menu-tile:hover .tile-art,
@@ -1272,52 +1342,70 @@ body {
   pointer-events: none;
 }
 
-/* Cute scrapbook corner stickers */
-.polaroid-sticker {
+/* Cute handmade scrapbook Polaroid artifacts (bows, paperclips, butterfly, flowers, 3D heart, mini stamps) */
+.polaroid-artifact {
   position: absolute;
   display: grid;
   place-items: center;
-  width: 24px;
-  height: 24px;
-  border-radius: 50%;
-  font-size: 13px;
-  line-height: 1;
-  background: linear-gradient(145deg, #fffdf7, #ffeec7);
-  color: #d9822b;
-  border: 1.5px solid #ffffff;
-  box-shadow: 0 4px 8px rgba(0, 0, 0, 0.28);
-  z-index: 3;
+  z-index: 4;
   pointer-events: none;
+  filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.32));
 }
 
-.sticker-tl {
-  top: -7px;
-  left: -7px;
+.artifact-tl {
+  top: -12px;
+  left: -10px;
+  width: 34px;
+  height: 28px;
   transform: rotate(-14deg);
 }
 
-.sticker-br {
-  bottom: 7px;
-  right: 7px;
-  width: 22px;
-  height: 22px;
-  font-size: 12px;
-  transform: rotate(12deg);
+.artifact-tl.art-clip {
+  top: -15px;
+  left: 10px;
+  width: 20px;
+  height: 36px;
+  transform: rotate(-8deg);
 }
 
-.charm-rose .polaroid-sticker {
-  background: linear-gradient(145deg, #fff6f8, #ffd2de);
-  color: #cf345c;
+.artifact-br {
+  bottom: 4px;
+  right: -6px;
+  width: 28px;
+  height: 28px;
+  transform: rotate(10deg);
 }
 
-.charm-peach .polaroid-sticker {
-  background: linear-gradient(145deg, #fff9f2, #ffd8bd);
-  color: #d46b2c;
+.artifact-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
 }
 
-.charm-lilac .polaroid-sticker {
-  background: linear-gradient(145deg, #faf6ff, #e2ccff);
-  color: #7c45c4;
+.artifact-img-3d {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.artifact-stamp {
+  display: inline-block;
+  padding: 2px 6px;
+  border-radius: 3px;
+  background: #fff5f7;
+  color: #b8294a;
+  border: 1.5px dashed #e26c88;
+  font-family: var(--font-sans);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.22);
+}
+
+.artifact-stamp-gold {
+  background: #fffaf0;
+  color: #a66c12;
+  border-color: #d9a33d;
 }
 
 .polaroid-photo-wrap {
@@ -1497,9 +1585,31 @@ body {
   background: rgba(34, 46, 108, 0.92);
 }
 
-/* ==================== 5. FLOWER ==================== */
+/* ==================== 5. FLOWER (GRAND SPOTLIGHT -> NOTES REVEAL) ==================== */
 .flower-inner {
   max-width: 1060px;
+}
+
+.flower-spotlight-caption {
+  margin: 0 0 8px;
+  font-family: var(--font-elegance);
+  font-style: italic;
+  font-size: clamp(1rem, 2.4vw, 1.24rem);
+  color: rgba(255, 234, 186, 0.9);
+  max-height: 36px;
+  opacity: 0;
+  overflow: hidden;
+  transition: opacity 0.6s ease, max-height 0.7s ease, margin 0.7s ease;
+}
+
+.flower-inner.is-spotlight .flower-spotlight-caption {
+  opacity: 1;
+}
+
+.flower-inner.is-notes-revealed .flower-spotlight-caption {
+  opacity: 0;
+  max-height: 0;
+  margin: 0;
 }
 
 .flower-layout {
@@ -1510,12 +1620,48 @@ body {
   justify-content: center;
   gap: 24px 28px;
   margin-top: 8px;
+  transition: all 0.85s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .flower-notes-col {
   display: flex;
   flex-direction: column;
   gap: 22px;
+  transition: opacity 0.7s ease, transform 0.75s cubic-bezier(0.22, 1, 0.36, 1), max-height 0.8s ease;
+}
+
+/* Phase 1: Grand Bouquet Spotlight (huge emphasized bouquet first, notes hidden) */
+.flower-inner.is-spotlight .flower-notes-col {
+  opacity: 0;
+  pointer-events: none;
+  transform: scale(0.86) translateY(18px);
+}
+
+.flower-inner.is-spotlight .bouquet-center {
+  cursor: pointer;
+  z-index: 4;
+}
+
+.flower-inner.is-spotlight .bouquet-img {
+  transform: scale(1.36);
+  filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 28px rgba(255, 110, 130, 0.35)) contrast(1.05) saturate(1.08);
+  animation: none;
+}
+
+.flower-inner.is-spotlight .bouquet-glow {
+  width: 112%;
+  height: 112%;
+  background: radial-gradient(circle, rgba(255, 206, 128, 0.38) 0%, rgba(235, 58, 92, 0.22) 48%, transparent 74%);
+}
+
+.flower-inner.is-spotlight .note-card {
+  animation: none;
+  opacity: 0;
+}
+
+.flower-inner.is-notes-revealed .note-card {
+  animation: notePop 0.6s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+  animation-delay: calc(var(--stagger, 0) * 0.12s + 0.18s);
 }
 
 .note-card {
@@ -1582,7 +1728,14 @@ body {
   display: block;
   image-rendering: -webkit-optimize-contrast;
   filter: drop-shadow(0 22px 38px rgba(0, 0, 0, 0.6)) contrast(1.04) saturate(1.06);
+  transition: transform 0.92s cubic-bezier(0.22, 1, 0.36, 1), max-width 0.9s ease, max-height 0.9s ease, filter 0.8s ease;
   animation: bouquetFloat 5s ease-in-out infinite;
+}
+
+.flower-inner.is-spotlight .bouquet-img {
+  transform: scale(1.36);
+  filter: drop-shadow(0 28px 48px rgba(0, 0, 0, 0.68)) drop-shadow(0 0 28px rgba(255, 110, 130, 0.35)) contrast(1.05) saturate(1.08);
+  animation: none;
 }
 
 @keyframes bouquetFloat {
@@ -2055,22 +2208,63 @@ body {
     top: -3px;
   }
 
-  .polaroid-card .polaroid-sticker {
-    width: 15px;
-    height: 15px;
-    font-size: 8.5px;
-    border-width: 1px;
+  .polaroid-card .polaroid-artifact {
+    filter: drop-shadow(0 2px 3px rgba(0, 0, 0, 0.28));
   }
 
-  .polaroid-card .sticker-tl { top: -4px; left: -4px; }
-  .polaroid-card .sticker-br { bottom: 3px; right: 3px; }
+  .polaroid-card .artifact-tl {
+    top: -8px;
+    left: -6px;
+    width: 22px;
+    height: 18px;
+  }
+
+  .polaroid-card .artifact-tl.art-clip {
+    top: -10px;
+    left: 6px;
+    width: 13px;
+    height: 24px;
+  }
+
+  .polaroid-card .artifact-br {
+    bottom: 2px;
+    right: -3px;
+    width: 18px;
+    height: 18px;
+  }
+
+  .polaroid-card .artifact-img-3d {
+    width: 16px;
+    height: 16px;
+  }
+
+  .polaroid-card .artifact-stamp {
+    padding: 1px 4px;
+    font-size: 6.5px;
+  }
 
   .polaroid-card .polaroid-caption {
     margin-top: 4px;
     font-size: 0.72rem;
   }
 
-  /* 5. Flower — Bouquet + 2x3 compact Tagalog cards in ONE screen */
+  /* 5. Flower — Spotlight oversized bouquet first, then smooth shrink + 2x3 compact Tagalog cards */
+  .flower-inner.is-spotlight .flower-notes-col {
+    max-height: 0;
+    overflow: hidden;
+    margin: 0;
+  }
+
+  .flower-inner.is-spotlight .bouquet-img {
+    max-width: min(300px, 78vw);
+    max-height: 54dvh;
+    transform: scale(1.06);
+  }
+
+  .flower-inner.is-notes-revealed .flower-notes-col {
+    max-height: 460px;
+  }
+
   .flower-layout {
     gap: 8px 8px;
     margin-top: 2px;

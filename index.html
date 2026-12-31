@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Dancing+Script:wght@500;600;700&family=Great+Vibes&family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=9" />
+  <link rel="stylesheet" href="css/styles.css?v=10" />
 </head>
 <body>
   <!-- Ambient Night Sky + Fireworks & Confetti Canvas -->
@@ -204,8 +204,9 @@
         <div class="slideshow-stage">
           <figure class="polaroid polaroid-featured tape-pink" id="slideshow-polaroid">
             <span class="washi-tape" aria-hidden="true"></span>
-            <span class="polaroid-sticker sticker-tl" id="slideshow-sticker-tl" aria-hidden="true">✦</span>
-            <span class="polaroid-sticker sticker-br" id="slideshow-sticker-br" aria-hidden="true">★</span>
+            <span class="polaroid-pin" aria-hidden="true"></span>
+            <span class="polaroid-artifact artifact-tl" id="slideshow-sticker-tl" aria-hidden="true"></span>
+            <span class="polaroid-artifact artifact-br" id="slideshow-sticker-br" aria-hidden="true"></span>
             <div class="polaroid-photo-wrap">
               <img id="slideshow-img" src="" alt="Featured memory" />
             </div>
@@ -241,13 +242,14 @@
 
     <!-- ==================== 5. FLOWER ==================== -->
     <section id="view-flower" class="view" aria-label="Flower" hidden>
-      <div class="section-inner flower-inner">
+      <div class="section-inner flower-inner" id="flower-stage">
         <h2 class="gold-script section-heading" id="flower-heading">New year flowers for you</h2>
+        <p class="flower-spotlight-caption" id="flower-spotlight-caption">Red roses just for you, ganda</p>
 
         <div class="flower-layout">
           <div class="flower-notes-col flower-notes-left" id="flower-notes-left"></div>
 
-          <div class="bouquet-center">
+          <div class="bouquet-center" id="bouquet-center">
             <div class="bouquet-glow" aria-hidden="true"></div>
             <img
               id="flower-bouquet-img"
@@ -260,7 +262,7 @@
           <div class="flower-notes-col flower-notes-right" id="flower-notes-right"></div>
         </div>
 
-        <div class="section-actions">
+        <div class="section-actions flower-actions">
           <button type="button" class="pill-btn" data-back>Back</button>
         </div>
       </div>
@@ -334,6 +336,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=9"></script>
+  <script type="module" src="js/app.js?v=10"></script>
 </body>
 </html>
