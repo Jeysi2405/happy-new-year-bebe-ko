@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Happy New Year 2027, Bebe Ko</title>
+  <meta name="description" content="A little New Year 2027 surprise made with love for bebe ko & ganda." />
+  <meta property="og:title" content="Happy New Year 2027, Bebe Ko" />
+  <meta property="og:description" content="Tap the envelope to open your New Year surprise!" />
+  <meta name="theme-color" content="#0a1034" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Dancing+Script:wght@500;600;700&family=Great+Vibes&family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="css/styles.css?v=6" />
+</head>
+<body>
+  <!-- Ambient Night Sky + Fireworks & Confetti Canvas -->
+  <div class="sky-backdrop" aria-hidden="true"></div>
+  <div class="stars-layer" aria-hidden="true"></div>
+  <canvas id="fx-canvas" aria-hidden="true"></canvas>
+
+  <!-- Floating Glossy Red Balloons Layer -->
+  <div class="balloons-layer" id="balloons-layer" aria-hidden="true"></div>
+
+  <!-- Full-Screen Perimeter 3D Christmas Lights (Top, Right, Bottom, Left) -->
+  <div class="christmas-lights-frame" id="christmas-lights-frame" aria-hidden="true">
+    <div class="lights-edge lights-top" id="lights-top"></div>
+    <div class="lights-edge lights-right" id="lights-right"></div>
+    <div class="lights-edge lights-bottom" id="lights-bottom"></div>
+    <div class="lights-edge lights-left" id="lights-left"></div>
+  </div>
+
+  <!-- Persistent Audio Control (Bottom-Left) -->
+  <button
+    type="button"
+    id="audio-toggle"
+    class="audio-toggle"
+    aria-label="Toggle background music"
+    aria-pressed="false"
+    title="Toggle background music"
+  >
+    <span class="audio-icon" aria-hidden="true">
+      <img src="assets/icons/sparkling-heart-3d.png" alt="" class="icon-3d icon-3d-sm" />
+    </span>
+    <span class="audio-bars" aria-hidden="true">
+      <i></i><i></i><i></i>
+    </span>
+  </button>
+
+  <!-- Background Music Player (Unlocked on Welcome Envelope Tap) -->
+  <audio id="bgm-audio" loop preload="auto" playsinline></audio>
+
+  <main class="app-stage" id="app-stage">
+    <!-- ==================== 1. WELCOME SCREEN ==================== -->
+    <section id="view-welcome" class="view is-active" aria-label="Welcome">
+      <div class="welcome-inner">
+        <h1 class="welcome-title" id="welcome-title">happy new year, bebe!</h1>
+
+        <button
+          type="button"
+          class="envelope-btn"
+          id="welcome-envelope"
+          aria-label="Tap to open envelope"
+        >
+          <div class="envelope" id="welcome-envelope-visual">
+            <div class="envelope-back"></div>
+            <div class="envelope-inner-glow"></div>
+            <div class="envelope-card-peek">
+              <img src="assets/icons/red-heart-3d.png" alt="" class="peek-heart-3d" />
+            </div>
+            <div class="envelope-pocket-left"></div>
+            <div class="envelope-pocket-right"></div>
+            <div class="envelope-pocket-bottom"></div>
+            <div class="envelope-flap">
+              <div class="envelope-flap-inner"></div>
+            </div>
+            <div class="envelope-seal" aria-hidden="true">
+              <img src="assets/icons/red-heart-3d.png" alt="" class="seal-heart-3d" />
+            </div>
+          </div>
+        </button>
+
+        <p class="welcome-hint" id="welcome-hint">Tap to open!</p>
+      </div>
+    </section>
+
+    <!-- ==================== 2. MAIN MENU ==================== -->
+    <section id="view-menu" class="view" aria-label="Main Menu" hidden>
+      <div class="menu-inner">
+        <p class="menu-kicker" id="menu-kicker">WELCOMING 2027 WITH YOU</p>
+        <h1 class="gold-script menu-title" id="menu-title">Happy New Year, ganda!</h1>
+
+        <div class="menu-year-row" aria-label="2027">
+          <img src="assets/icons/wine-3d.png?v=4" alt="" class="icon-3d champagne-3d champagne-left" aria-hidden="true" />
+          <span class="gold-year" id="menu-year">2027</span>
+          <img src="assets/icons/wine-3d.png?v=4" alt="" class="icon-3d champagne-3d champagne-right" aria-hidden="true" />
+        </div>
+
+        <nav class="menu-grid" aria-label="Gift sections">
+          <button type="button" class="menu-tile tilt-3d" data-target="letter" style="--stagger: 0">
+            <div class="tile-art tile-art-envelope">
+              <img src="assets/icons/envelope-3d.png?v=4" alt="" class="tile-3d-icon" loading="eager" />
+            </div>
+            <span class="tile-label">My Letter</span>
+          </button>
+
+          <button type="button" class="menu-tile tilt-3d" data-target="memories" style="--stagger: 1">
+            <div class="tile-art tile-art-memories">
+              <img id="menu-memories-thumb" src="assets/memories/06.jpg" alt="" loading="eager" />
+              <img src="assets/icons/camera-3d.png" alt="" class="tile-badge-3d" aria-hidden="true" />
+            </div>
+            <span class="tile-label">Memories</span>
+          </button>
+
+          <button type="button" class="menu-tile tilt-3d" data-target="flower" style="--stagger: 2">
+            <div class="tile-art tile-art-flower">
+              <img id="menu-flower-thumb" src="assets/art/flower-bouquet.png?v=3" alt="" loading="eager" />
+            </div>
+            <span class="tile-label">Flower</span>
+          </button>
+
+          <button type="button" class="menu-tile tilt-3d" data-target="song" style="--stagger: 3">
+            <div class="tile-art tile-art-song">
+              <img id="menu-song-thumb" src="assets/art/album-cover.jpg" alt="" loading="eager" />
+              <span class="vinyl-sheen" aria-hidden="true"></span>
+              <img src="assets/icons/music-3d.png" alt="" class="tile-badge-3d" aria-hidden="true" />
+            </div>
+            <span class="tile-label">Our Song</span>
+          </button>
+        </nav>
+
+        <p class="menu-hint" id="menu-hint">Click one to open</p>
+      </div>
+    </section>
+
+    <!-- ==================== 3. MY LETTER ==================== -->
+    <section id="view-letter" class="view" aria-label="My Letter" hidden>
+      <div class="section-inner letter-inner">
+        <h2 class="gold-script section-heading" id="letter-heading">A letter for you</h2>
+
+        <div class="letter-stage" id="letter-stage">
+          <!-- Interactive Envelope -->
+          <button
+            type="button"
+            class="envelope-btn letter-envelope-btn"
+            id="letter-envelope"
+            aria-label="Tap the envelope to open the letter"
+          >
+            <div class="envelope" id="letter-envelope-visual">
+              <div class="envelope-back"></div>
+              <div class="envelope-parchment-peek">
+                <img src="assets/icons/red-heart-3d.png" alt="" class="peek-heart-3d" />
+              </div>
+              <div class="envelope-pocket-left"></div>
+              <div class="envelope-pocket-right"></div>
+              <div class="envelope-pocket-bottom"></div>
+              <div class="envelope-flap">
+                <div class="envelope-flap-inner"></div>
+              </div>
+              <div class="envelope-seal" aria-hidden="true">
+              <img src="assets/icons/red-heart-3d.png" alt="" class="seal-heart-3d" />
+            </div>
+            </div>
+          </button>
+
+          <p class="letter-hint" id="letter-hint">Tap the envelope to open it</p>
+
+          <!-- Unfurling Vintage Burnt-Edge Parchment -->
+          <article class="parchment-wrap" id="parchment-wrap" aria-live="polite">
+            <div class="parchment-sheet">
+              <div class="parchment-content">
+                <div class="parchment-top-heart" aria-hidden="true">
+                  <img src="assets/icons/red-heart-3d.png" alt="" class="icon-3d icon-3d-heart" />
+                </div>
+                <p class="letter-greeting" id="letter-greeting"></p>
+                <div class="letter-body" id="letter-body"></div>
+                <p class="letter-signoff" id="letter-signoff"></p>
+              </div>
+            </div>
+          </article>
+        </div>
+
+        <div class="section-actions">
+          <button type="button" class="pill-btn" data-back>Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 4. MEMORIES ==================== -->
+    <section id="view-memories" class="view" aria-label="Memories" hidden>
+      <!-- Phase 1: Cinema Polaroid Slideshow -->
+      <div class="slideshow-overlay" id="memories-slideshow" hidden>
+        <div class="slideshow-stage">
+          <figure class="polaroid polaroid-featured" id="slideshow-polaroid">
+            <span class="washi-tape" aria-hidden="true"></span>
+            <div class="polaroid-photo-wrap">
+              <img id="slideshow-img" src="" alt="Featured memory" />
+            </div>
+            <figcaption class="polaroid-caption" id="slideshow-caption"></figcaption>
+          </figure>
+        </div>
+        <div class="slideshow-controls">
+          <div class="slideshow-dots" id="slideshow-dots" aria-hidden="true"></div>
+          <button type="button" class="pill-btn pill-btn-subtle" id="skip-slideshow-btn">
+            Skip to gallery
+          </button>
+        </div>
+      </div>
+
+      <!-- Phase 2: 10-Photo Polaroid Grid -->
+      <div class="section-inner memories-inner" id="memories-gallery-wrap">
+        <h2 class="gold-script section-heading" id="memories-heading">Our little memories</h2>
+        <p class="section-subtitle" id="memories-subtitle">Ten moments to carry into the new year</p>
+
+        <div class="polaroid-grid" id="polaroid-grid"></div>
+
+        <div class="section-actions">
+          <button type="button" class="pill-btn" data-back>Back</button>
+          <button type="button" class="pill-btn pill-btn-subtle" id="replay-slideshow-btn">
+            Replay Slideshow
+          </button>
+        </div>
+
+        <p class="page-footer" data-footer></p>
+      </div>
+    </section>
+
+    <!-- ==================== 5. FLOWER ==================== -->
+    <section id="view-flower" class="view" aria-label="Flower" hidden>
+      <div class="section-inner flower-inner">
+        <h2 class="gold-script section-heading" id="flower-heading">New year flowers for you</h2>
+
+        <div class="flower-layout">
+          <div class="flower-notes-col flower-notes-left" id="flower-notes-left"></div>
+
+          <div class="bouquet-center">
+            <div class="bouquet-glow" aria-hidden="true"></div>
+            <img
+              id="flower-bouquet-img"
+              class="bouquet-img"
+              src="assets/art/flower-bouquet.png?v=3"
+              alt="Luxury red roses bouquet wrapped with ribbon"
+            />
+          </div>
+
+          <div class="flower-notes-col flower-notes-right" id="flower-notes-right"></div>
+        </div>
+
+        <div class="section-actions">
+          <button type="button" class="pill-btn" data-back>Back</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 6. OUR SONG ==================== -->
+    <section id="view-song" class="view" aria-label="Our Song" hidden>
+      <div class="section-inner song-inner">
+        <h2 class="gold-script section-heading" id="song-heading">Our song for the new year</h2>
+
+        <div class="song-card">
+          <div class="song-top-row">
+            <div class="album-cover-box">
+              <img id="song-album-cover" src="assets/art/album-cover.jpg" alt="Vulnerable by Roxette album cover" />
+            </div>
+
+            <div class="watch-mv-wrap">
+              <button
+                type="button"
+                class="watch-mv-btn"
+                id="watch-mv-btn"
+                aria-label="Play or pause our special video"
+              >
+                <span class="watch-mv-icon" id="watch-mv-icon" aria-hidden="true">▶</span>
+              </button>
+              <span class="watch-mv-label" id="watch-mv-label">Watch MV</span>
+            </div>
+          </div>
+
+          <h3 class="song-card-title" id="song-card-title">Our special song</h3>
+          <p class="song-card-sub" id="song-card-sub">VULNERABLE · ROXETTE</p>
+
+          <div class="video-frame">
+            <video
+              id="our-song-video"
+              controls
+              playsinline
+              preload="metadata"
+              poster="assets/montage/01.jpg"
+            >
+              <source id="our-song-source" src="assets/media/our-song.mp4?v=3" type="video/mp4" />
+              Your browser does not support video playback.
+            </video>
+          </div>
+
+          <p class="song-card-caption" id="song-card-caption">This one is for us</p>
+        </div>
+
+        <div class="section-actions">
+          <button type="button" class="pill-btn" data-back>Back</button>
+        </div>
+
+        <p class="page-footer" data-footer></p>
+      </div>
+    </section>
+  </main>
+
+  <!-- Native Dialog Lightbox for Tap-to-Zoom Polaroids -->
+  <dialog id="polaroid-lightbox" class="lightbox-dialog" aria-label="Memory photo viewer">
+    <div class="lightbox-shell">
+      <button type="button" class="lightbox-close" id="lightbox-close" aria-label="Close photo">✕</button>
+      <button type="button" class="lightbox-nav lightbox-prev" id="lightbox-prev" aria-label="Previous memory">‹</button>
+      <figure class="polaroid polaroid-zoomed">
+        <span class="washi-tape" aria-hidden="true"></span>
+        <div class="polaroid-photo-wrap">
+          <img id="lightbox-img" src="" alt="" />
+        </div>
+        <figcaption class="polaroid-caption" id="lightbox-caption"></figcaption>
+      </figure>
+      <button type="button" class="lightbox-nav lightbox-next" id="lightbox-next" aria-label="Next memory">›</button>
+    </div>
+  </dialog>
+
+  <script type="module" src="js/app.js?v=7"></script>
+</body>
+</html>

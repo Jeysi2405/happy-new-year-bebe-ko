@@ -1,0 +1,6 @@
+tools/
+assets/media/source-song.mp4
+*.log
+keystore.properties
+*.jks
+*.keystore
