@@ -12,7 +12,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,400;1,600&family=Dancing+Script:wght@500;600;700&family=Great+Vibes&family=Montserrat:wght@400;500;600&family=Playfair+Display:ital,wght@0,600;0,700;1,400;1,600&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="css/styles.css?v=6" />
+  <link rel="stylesheet" href="css/styles.css?v=8" />
 </head>
 <body>
   <!-- Ambient Night Sky + Fireworks & Confetti Canvas -->
@@ -115,7 +115,7 @@
 
           <button type="button" class="menu-tile tilt-3d" data-target="flower" style="--stagger: 2">
             <div class="tile-art tile-art-flower">
-              <img id="menu-flower-thumb" src="assets/art/flower-bouquet.png?v=3" alt="" loading="eager" />
+              <img id="menu-flower-thumb" src="assets/art/flower-bouquet.png?v=8" alt="" loading="eager" />
             </div>
             <span class="tile-label">Flower</span>
           </button>
@@ -166,15 +166,22 @@
 
           <p class="letter-hint" id="letter-hint">Tap the envelope to open it</p>
 
-          <!-- Unfurling Vintage Burnt-Edge Parchment -->
+          <!-- Unfurling Luxury Romantic Ivory & Gold Filigree Love Letter Stationery -->
           <article class="parchment-wrap" id="parchment-wrap" aria-live="polite">
-            <div class="parchment-sheet">
+            <div class="parchment-sheet luxury-stationery">
+              <span class="stationery-frame" aria-hidden="true"></span>
+              <span class="stationery-corner corner-tl" aria-hidden="true">❦</span>
+              <span class="stationery-corner corner-tr" aria-hidden="true">❦</span>
+              <span class="stationery-corner corner-bl" aria-hidden="true">❦</span>
+              <span class="stationery-corner corner-br" aria-hidden="true">❦</span>
               <div class="parchment-content">
                 <div class="parchment-top-heart" aria-hidden="true">
                   <img src="assets/icons/red-heart-3d.png" alt="" class="icon-3d icon-3d-heart" />
                 </div>
                 <p class="letter-greeting" id="letter-greeting"></p>
+                <div class="letter-divider" aria-hidden="true"><span>✦</span></div>
                 <div class="letter-body" id="letter-body"></div>
+                <div class="letter-divider letter-divider-bottom" aria-hidden="true"><span>✦</span></div>
                 <p class="letter-signoff" id="letter-signoff"></p>
               </div>
             </div>
@@ -192,8 +199,10 @@
       <!-- Phase 1: Cinema Polaroid Slideshow -->
       <div class="slideshow-overlay" id="memories-slideshow" hidden>
         <div class="slideshow-stage">
-          <figure class="polaroid polaroid-featured" id="slideshow-polaroid">
+          <figure class="polaroid polaroid-featured tape-pink" id="slideshow-polaroid">
             <span class="washi-tape" aria-hidden="true"></span>
+            <span class="polaroid-sticker sticker-tl" id="slideshow-sticker-tl" aria-hidden="true">✦</span>
+            <span class="polaroid-sticker sticker-br" id="slideshow-sticker-br" aria-hidden="true">★</span>
             <div class="polaroid-photo-wrap">
               <img id="slideshow-img" src="" alt="Featured memory" />
             </div>
@@ -201,6 +210,7 @@
           </figure>
         </div>
         <div class="slideshow-controls">
+          <span class="slideshow-counter" id="slideshow-counter">1 / 10</span>
           <div class="slideshow-dots" id="slideshow-dots" aria-hidden="true"></div>
           <button type="button" class="pill-btn pill-btn-subtle" id="skip-slideshow-btn">
             Skip to gallery
@@ -239,7 +249,7 @@
             <img
               id="flower-bouquet-img"
               class="bouquet-img"
-              src="assets/art/flower-bouquet.png?v=3"
+              src="assets/art/flower-bouquet.png?v=8"
               alt="Luxury red roses bouquet wrapped with ribbon"
             />
           </div>
@@ -321,6 +331,6 @@
     </div>
   </dialog>
 
-  <script type="module" src="js/app.js?v=7"></script>
+  <script type="module" src="js/app.js?v=8"></script>
 </body>
 </html>

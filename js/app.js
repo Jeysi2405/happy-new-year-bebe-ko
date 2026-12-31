@@ -1,4 +1,4 @@
-import { SITE_CONFIG } from './config.js?v=7';
+import { SITE_CONFIG } from './config.js?v=8';
 import { FestiveCanvas } from './fx-canvas.js?v=2';
 
 const VIEWS = ['welcome', 'menu', 'letter', 'memories', 'flower', 'song'];
@@ -52,6 +52,9 @@ const els = {
   slideshowPolaroid: document.getElementById('slideshow-polaroid'),
   slideshowImg: document.getElementById('slideshow-img'),
   slideshowCaption: document.getElementById('slideshow-caption'),
+  slideshowCounter: document.getElementById('slideshow-counter'),
+  slideshowStickerTl: document.getElementById('slideshow-sticker-tl'),
+  slideshowStickerBr: document.getElementById('slideshow-sticker-br'),
   slideshowDots: document.getElementById('slideshow-dots'),
   skipSlideshowBtn: document.getElementById('skip-slideshow-btn'),
   replaySlideshowBtn: document.getElementById('replay-slideshow-btn'),
@@ -201,16 +204,30 @@ function hydrateContent() {
   els.memoriesSubtitle.textContent = SITE_CONFIG.memories.subtitle;
   els.polaroidGrid.innerHTML = '';
 
-  const tilts = [-2.4, 1.8, -1.6, 2.2, -1.9, 1.7, -2.1, 1.4, -1.7, 2.1];
+  const tilts = [-2.8, 2.2, -1.9, 2.5, -2.1, 1.9, -2.4, 1.7, -2.0, 2.4];
+  const tapeStyles = ['tape-pink', 'tape-gold', 'tape-blush-dots', 'tape-lilac', 'tape-rose'];
+  const cornerCharms = [
+    { tl: '✦', br: '★', tone: 'gold' },
+    { tl: '✿', br: '✦', tone: 'rose' },
+    { tl: '★', br: '✿', tone: 'peach' },
+    { tl: '✧', br: '❀', tone: 'lilac' },
+    { tl: '❀', br: '★', tone: 'gold' }
+  ];
+
   SITE_CONFIG.memories.photos.forEach((photo, idx) => {
+    const tapeClass = tapeStyles[idx % tapeStyles.length];
+    const charm = cornerCharms[idx % cornerCharms.length];
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = 'polaroid polaroid-card';
+    btn.className = `polaroid polaroid-card ${tapeClass} charm-${charm.tone}`;
     btn.style.setProperty('--tilt', `${tilts[idx % tilts.length]}deg`);
     btn.style.setProperty('--stagger', idx);
     btn.setAttribute('aria-label', `Open ${photo.caption}`);
     btn.innerHTML = `
       <span class="washi-tape" aria-hidden="true"></span>
+      <span class="polaroid-pin" aria-hidden="true"></span>
+      <span class="polaroid-sticker sticker-tl" aria-hidden="true">${charm.tl}</span>
+      <span class="polaroid-sticker sticker-br" aria-hidden="true">${charm.br}</span>
       <div class="polaroid-photo-wrap">
         <img src="${photo.src}" alt="${photo.caption}" loading="lazy" style="object-position:${photo.objectPosition || 'center 25%'}" />
       </div>
@@ -405,7 +422,11 @@ function startMemoriesSlideshow() {
     `<span class="slide-dot${i === 0 ? ' is-current' : ''}"></span>`
   ).join('');
 
-  const tilts = ['-2.2deg', '2deg', '-1.6deg', '1.9deg'];
+  const tilts = ['-2.5deg', '2.1deg', '-1.8deg', '2.3deg', '-2.0deg', '1.9deg', '-2.2deg', '2.0deg', '-1.7deg', '2.2deg'];
+  const tapeStyles = ['tape-pink', 'tape-gold', 'tape-blush-dots', 'tape-lilac', 'tape-rose'];
+  const charms = [
+    ['✦', '★'], ['✿', '✦'], ['★', '❀'], ['✧', '✿'], ['❀', '★']
+  ];
   let idx = 0;
 
   const renderSlide = () => {
@@ -418,6 +439,16 @@ function startMemoriesSlideshow() {
       els.slideshowImg.alt = photo.caption;
       els.slideshowImg.style.objectPosition = photo.objectPosition || 'center 25%';
       els.slideshowCaption.textContent = photo.caption;
+      if (els.slideshowCounter) {
+        els.slideshowCounter.textContent = `${idx + 1} / ${count}`;
+      }
+      tapeStyles.forEach((cls) => els.slideshowPolaroid.classList.remove(cls));
+      els.slideshowPolaroid.classList.add(tapeStyles[idx % tapeStyles.length]);
+      if (els.slideshowStickerTl && els.slideshowStickerBr) {
+        const pair = charms[idx % charms.length];
+        els.slideshowStickerTl.textContent = pair[0];
+        els.slideshowStickerBr.textContent = pair[1];
+      }
       els.slideshowPolaroid.style.setProperty('--slide-tilt', tilts[idx % tilts.length]);
 
       els.slideshowDots.querySelectorAll('.slide-dot').forEach((dot, dIdx) => {

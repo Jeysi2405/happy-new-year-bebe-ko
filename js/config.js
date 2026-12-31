@@ -33,8 +33,8 @@ export const SITE_CONFIG = {
   memories: {
     heading: 'Our little memories',
     subtitle: 'Ten moments to carry into the new year',
-    slideshowCount: 4,
-    slideDurationMs: 2500,
+    slideshowCount: 10,
+    slideDurationMs: 2200,
     photos: [
       { src: 'assets/memories/01.jpg', caption: 'Memory no. 1', objectPosition: 'center 25%' },
       { src: 'assets/memories/02.jpg', caption: 'Memory no. 2', objectPosition: 'center 22%' },
@@ -51,7 +51,7 @@ export const SITE_CONFIG = {
 
   flower: {
     heading: 'New year flowers for you',
-    bouquetSrc: 'assets/art/flower-bouquet.png?v=3',
+    bouquetSrc: 'assets/art/flower-bouquet.png?v=8',
     leftNotes: [
       'Palagi mong tandaan na mahal kita palagi bebe ko.',
       'Ikaw lang mamahalin ko ganda.',
